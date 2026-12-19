@@ -1,0 +1,46 @@
+name: CI
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run smoke tests
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          index = Path("index.html")
+          assert index.is_file() and index.stat().st_size > 0, "index.html missing or empty"
+          text = index.read_text(encoding="utf-8", errors="strict")
+          assert "</html>" in text.lower(), "index.html has no closing </html>"
+          HTMLParser().feed(text)
+          assert Path("README.md").is_file(), "README.md missing"
+          print("Smoke tests passed: index.html parses and README.md exists")
+          PY
+
+      - name: Package zip
+        run: zip -r church-worship-helper.zip . -x ".git/*" "*.zip"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: church-worship-helper
+          path: church-worship-helper.zip
+          if-no-files-found: error
