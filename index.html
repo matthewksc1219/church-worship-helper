@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>崇拜同行 Worship Companion — 教會崇拜助手</title>
+<meta name="description" content="免費、離線、本機優先的教會崇拜程序編排與歌詞經文投影助手。教會使用，永不賣廣告。">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#faf7f0;--surface:#fff;--ink:#23202b;--muted:#6b6577;--accent:#5b4a8a;--accent2:#b8862f;--line:#e7dfd2;--ok:#1e7d4f;--danger:#b3261e;--radius:18px;--fs:17px}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;font-family:"PingFang HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+body.hc{--bg:#000;--surface:#111;--ink:#fff;--muted:#e8e8e8;--accent:#ffd75e;--accent2:#ffd75e;--line:#fff}
+body.rm *{transition:none!important;animation:none!important}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+header{padding:28px 20px 8px;max-width:1100px;margin:auto}
+h1{font-size:2rem;margin:0 0 4px;letter-spacing:.02em}
+.sub{color:var(--muted);margin:0 0 6px;font-size:1.05rem}
+.noads{display:inline-block;background:#efe8ff;color:#3d2c6e;border:1px solid #d8cbf5;border-radius:999px;padding:2px 14px;font-weight:700;font-size:.92rem}
+body.hc .noads{background:#000;color:#ffd75e;border-color:#ffd75e}
+main{max-width:1100px;margin:auto;padding:16px 20px 80px;display:grid;gap:28px}
+main>*{min-width:0}
+body{overflow-x:hidden}
+section{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+h2{margin:0 0 6px;font-size:1.35rem}
+.hint{color:var(--muted);margin:0 0 16px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:14px;border:1px solid var(--line);background:var(--surface);padding:12px 20px;font-weight:700;transition:transform .12s}
+button:hover{transform:translateY(-1px)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-size:1.15rem;padding:16px 28px}
+body.hc button.primary{color:#000}
+button.big{font-size:1.2rem;padding:18px 30px}
+button.danger{color:var(--danger)}
+button[aria-pressed="true"]{background:var(--accent);color:#fff}
+body.hc button[aria-pressed="true"]{color:#000}
+select,input[type=text],input[type=number],textarea{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);width:100%}
+textarea{min-height:130px;resize:vertical;line-height:1.7}
+label{font-weight:700;display:block;margin:14px 0 6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}section{padding:20px}}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:14px 0}
+@media(max-width:700px){.steps{grid-template-columns:1fr}}
+.step{border:2px solid var(--line);border-radius:var(--radius);padding:20px;text-align:center}
+.step b{display:block;font-size:1.15rem;margin-bottom:4px}
+.step .n{font-size:1.8rem;color:var(--accent2);font-weight:800}
+.tpls{display:flex;flex-wrap:wrap;gap:10px}
+.item{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;background:var(--surface)}
+.item.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.badge{flex:none;background:#efe8ff;color:#3d2c6e;border-radius:999px;padding:2px 12px;font-weight:700;font-size:.9rem;margin-top:2px}
+body.hc .badge{background:#000;color:#ffd75e;border:1px solid #ffd75e}
+.item .grow{flex:1;min-width:0}
+.item h3{margin:0;font-size:1.12rem}
+.item p{margin:2px 0 0;color:var(--muted);white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item .ops{display:flex;flex-wrap:wrap;gap:6px}
+.item .ops button{padding:8px 12px;font-size:.95rem}
+.notice{border-left:5px solid var(--accent2);background:#fdf6e3;padding:14px 18px;border-radius:0 12px 12px 0;margin:14px 0}
+body.hc .notice{background:#111}
+.timer{font-size:2.4rem;font-weight:800;font-variant-numeric:tabular-nums}
+.timer.over{color:var(--danger)}
+.adv{display:none}
+body.advanced .adv{display:block}
+body.advanced .adv-flex{display:flex}
+.adv-flex{display:none}
+kbd{background:#eee;border:1px solid #ccc;border-bottom-width:3px;border-radius:6px;padding:0 7px;font-family:inherit}
+body.hc kbd{background:#222}
+/* projection */
+#proj{position:fixed;inset:0;background:#14101f;color:#fff;display:none;flex-direction:column;z-index:50}
+#proj.on{display:flex}
+#proj.theme-light{background:#fff;color:#16121f}
+#proj.theme-warm{background:#2a1a12;color:#ffe9c9}
+#proj.theme-contrast{background:#000;color:#ffff00}
+#projMain{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vh 6vw;cursor:pointer}
+#projType{color:#c9b8ff;font-weight:700;letter-spacing:.2em;margin-bottom:2vh}
+#proj.theme-light #projType{color:#5b4a8a}
+#projTitle{font-size:clamp(1.4rem,3.5vw,2.6rem);font-weight:800;margin-bottom:3vh}
+#projBody{font-size:clamp(2rem,6vw,4.6rem);font-weight:700;line-height:1.55;white-space:pre-wrap;max-width:20em}
+#proj.bigsub #projBody{font-size:clamp(2.8rem,9vw,7rem);line-height:1.45}
+#projBar{display:flex;gap:10px;align-items:center;justify-content:center;padding:14px;flex-wrap:wrap;background:rgba(0,0,0,.35)}
+#proj.theme-light #projBar{background:rgba(0,0,0,.06)}
+#projBar button{background:transparent;color:inherit;border-color:currentColor;padding:10px 18px}
+#projPos{font-variant-numeric:tabular-nums;font-weight:700}
+#proj.black #projMain,#proj.blank #projMain{visibility:hidden}
+#proj.black{background:#000!important}
+#proj.blank{background:#fff!important}
+#printArea{display:none}
+@media print{body>*{display:none!important}#printArea{display:block!important;color:#000;font-size:14pt}#printArea h1{font-size:22pt}#printArea table{width:100%;border-collapse:collapse}#printArea td,#printArea th{border-bottom:1px solid #999;padding:8px;text-align:left;vertical-align:top}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+footer{max-width:1100px;margin:auto;padding:0 20px 50px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1 data-i18n="appName">崇拜同行 Worship Companion</h1>
+  <p class="sub" data-i18n="tagline">教會崇拜程序編排＋歌詞經文大字投影，志工零培訓，開瀏覽器即用。</p>
+  <span class="noads" data-i18n="noAds">教會使用 · 永不賣廣告 · 完全免費</span>
+  <div class="row" style="margin-top:18px" role="group" aria-label="settings">
+    <button id="modeBtn" aria-pressed="false" data-i18n="advMode">進階模式</button>
+    <label class="sr" for="langSel">Language</label>
+    <select id="langSel" style="width:auto" aria-label="Language / 語言">
+      <option value="zh-Hant">繁體中文</option><option value="zh-Hans">简体中文</option><option value="en">English</option>
+    </select>
+    <div class="row" role="group" aria-label="font size">
+      <button data-fs="15">A-</button><button data-fs="17" aria-pressed="true">A</button><button data-fs="20">A+</button>
+    </div>
+    <button id="hcBtn" aria-pressed="false" data-i18n="contrast">高對比</button>
+    <button id="rmBtn" aria-pressed="false" data-i18n="reduceMotion">減少動畫</button>
+  </div>
+</header>
+<main>
+  <section aria-labelledby="hSteps">
+    <h2 id="hSteps" data-i18n="howTitle">三步開始</h2>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><b data-i18n="s1t">揀範本</b><span data-i18n="s1d">主日崇拜、團契、主日學…</span></div>
+      <div class="step"><span class="n">2</span><b data-i18n="s2t">填歌詞經文</b><span data-i18n="s2d">貼上你教會已獲授權嘅內容</span></div>
+      <div class="step"><span class="n">3</span><b data-i18n="s3t">一鍵投影</b><span data-i18n="s3d">全屏大字，鍵盤／簡報筆翻頁</span></div>
+    </div>
+    <div class="row">
+      <button class="primary big" id="startProj" data-i18n="startProj">▶ 開始投影</button>
+      <button class="big" id="openSecond" data-i18n="secondWin">開投影視窗（雙屏）</button>
+      <button class="big" id="bigSubBtn" aria-pressed="false" data-i18n="bigSub">字幕大字模式（長者／SEN）</button>
+    </div>
+    <p class="hint" data-i18n="dualNote" style="margin-top:14px">雙屏誠實說明：瀏覽器唔可以直接控制第二個螢幕。請開「投影視窗」再拖去投影機嗰邊全屏，呢邊翻頁會即時同步（BroadcastChannel）。</p>
+  </section>
+
+  <section aria-labelledby="hTpl">
+    <h2 id="hTpl" data-i18n="tplTitle">崇拜範本</h2>
+    <p class="hint" data-i18n="tplHint">撳一個範本即刻生成程序，之後逐項改內容。現有程序會被取代（可先匯出備份）。</p>
+    <div class="tpls" id="tpls"></div>
+    <label for="svcTitle" data-i18n="svcTitle">崇拜名稱</label>
+    <input type="text" id="svcTitle">
+    <div class="grid2">
+      <div><label for="svcDate" data-i18n="svcDate">日期</label><input type="text" id="svcDate" placeholder="2026-12-20"></div>
+      <div><label for="svcChurch" data-i18n="svcChurch">教會／團契名稱（可選）</label><input type="text" id="svcChurch"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="hList">
+    <h2 id="hList" data-i18n="listTitle">崇拜程序</h2>
+    <p class="hint" id="totalInfo"></p>
+    <div id="items" role="list"></div>
+    <div class="row" id="addRow"></div>
+  </section>
+
+  <section aria-labelledby="hEdit">
+    <h2 id="hEdit" data-i18n="editTitle">編輯項目</h2>
+    <p class="hint" data-i18n="editHint">喺上面撳「編輯」揀項目。內容用空行分頁：一段歌詞／一節經文一頁，投影唔會切斷句子。</p>
+    <div class="grid2">
+      <div><label for="fType" data-i18n="fType">類型</label><select id="fType"></select></div>
+      <div><label for="fLeader" data-i18n="fLeader">負責人（可選）</label><input type="text" id="fLeader"></div>
+    </div>
+    <label for="fTitle" data-i18n="fTitle">標題</label>
+    <input type="text" id="fTitle">
+    <label for="fBody" data-i18n="fBody">內容（歌詞／經文／禱文／講道大綱）</label>
+    <textarea id="fBody" rows="8"></textarea>
+    <div class="notice" data-i18n="copyright">版權提醒：本工具唔提供任何受版權保護嘅歌詞庫，亦唔內嵌未授權譯本全文。請只貼上你教會已獲授權（例如 CCLI／詩歌版權持有人授權）或公有領域嘅內容；經文請註明譯本同出處，公版譯本（如和合本1919）亦請核實你所在地嘅版權狀態。</div>
+    <div class="grid2">
+      <div><label for="fMins" data-i18n="fMins">預計分鐘</label><input type="number" id="fMins" min="0" max="180" value="5"></div>
+      <div><label for="fNote" data-i18n="fNote">備註（只顯示喺程序表，唔投影）</label><input type="text" id="fNote"></div>
+    </div>
+    <div class="row" style="margin-top:18px">
+      <button class="primary" id="saveItem" data-i18n="save">儲存項目</button>
+      <span id="saveMsg" role="status"></span>
+    </div>
+  </section>
+
+  <section class="adv" aria-labelledby="hAdv">
+    <h2 id="hAdv" data-i18n="advTitle">進階：批量匯入歌詞</h2>
+    <p class="hint" data-i18n="batchHint">貼上多首詩歌：每首用一行「# 歌名」開頭，歌詞段落用空行分頁。或匯入 .txt 檔（UTF-8）。內容必須係你教會已獲授權嘅歌詞。</p>
+    <textarea id="batchText" rows="7" placeholder="# 第一首歌名&#10;第一段歌詞…&#10;&#10;第二段歌詞…&#10;&#10;# 第二首歌名&#10;…"></textarea>
+    <div class="row" style="margin-top:14px">
+      <button id="batchAdd" data-i18n="batchAdd">加入程序</button>
+      <label for="batchFile" style="margin:0"><span data-i18n="batchFile">或揀 .txt 檔</span> <input type="file" id="batchFile" accept=".txt,text/plain" style="width:auto"></label>
+      <span id="batchMsg" role="status"></span>
+    </div>
+    <h2 style="margin-top:30px" data-i18n="themeTitle">投影主題</h2>
+    <div class="row" id="themes" role="group" aria-label="theme"></div>
+    <h2 style="margin-top:30px" data-i18n="keysTitle">快捷鍵（投影時）</h2>
+    <p><kbd>→</kbd> <kbd>Space</kbd> <kbd>PgDn</kbd> <span data-i18n="kNext">下一頁</span> · <kbd>←</kbd> <kbd>PgUp</kbd> <span data-i18n="kPrev">上一頁</span> · <kbd>B</kbd> <span data-i18n="kBlack">黑屏</span> · <kbd>W</kbd> <span data-i18n="kBlank">白屏</span> · <kbd>Home</kbd>/<kbd>End</kbd> <span data-i18n="kEnds">首／尾頁</span> · <kbd>Esc</kbd> <span data-i18n="kEsc">離開投影</span></p>
+  </section>
+
+  <section aria-labelledby="hTimer">
+    <h2 id="hTimer" data-i18n="timerTitle">崇拜計時</h2>
+    <p class="hint" data-i18n="timerHint">幫司會掌握時間：開始計時後顯示已用時間同同預計總時長嘅差距，超時會變紅。</p>
+    <div class="timer" id="timerDisp" aria-live="off">00:00</div>
+    <p id="timerInfo"></p>
+    <div class="row">
+      <button class="primary" id="timerBtn" data-i18n="timerStart">開始計時</button>
+      <button id="timerReset" data-i18n="timerReset">重設</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="hExport">
+    <h2 id="hExport" data-i18n="exportTitle">匯出、備份與歷史範本</h2>
+    <div class="row">
+      <button id="printBtn" data-i18n="print">列印程序表</button>
+      <button id="exportBtn" data-i18n="exportJson">匯出 JSON 備份</button>
+      <label for="importFile" style="margin:0"><span data-i18n="importJson">匯入 JSON</span> <input type="file" id="importFile" accept=".json,application/json" style="width:auto"></label>
+    </div>
+    <label for="histName" data-i18n="histName">儲存為歷史範本（例如：2026 聖誕崇拜）</label>
+    <div class="row"><input type="text" id="histName" style="flex:1;min-width:200px"><button id="histSave" data-i18n="histSave">儲存範本</button></div>
+    <div id="histList" style="margin-top:16px"></div>
+    <p id="exportMsg" role="status"></p>
+  </section>
+
+  <section aria-labelledby="hPrivacy">
+    <h2 id="hPrivacy" data-i18n="privacyTitle">私隱</h2>
+    <p data-i18n="privacyBody">所有程序、歌詞、經文只存喺呢部裝置嘅瀏覽器，唔上傳、唔收集個人資料、無廣告、無追蹤。離線可用：將呢個檔案存落電腦，斷網照開。</p>
+    <button class="danger" id="clearBtn" data-i18n="clearAll">一鍵清除所有本機資料</button>
+    <span id="clearMsg" role="status"></span>
+  </section>
+</main>
+<footer><p data-i18n="footer">崇拜同行 Worship Companion v1.0.0 · 教會使用永不賣廣告 · 歌詞經文版權由使用教會自行確保授權</p></footer>
+
+<div id="proj" role="dialog" aria-modal="true" aria-label="projection">
+  <div id="projMain" tabindex="0">
+    <div id="projType"></div><div id="projTitle"></div><div id="projBody"></div>
+  </div>
+  <div id="projBar">
+    <button id="pPrev">← <span data-i18n="prev">上一頁</span></button>
+    <span id="projPos"></span>
+    <button id="pNext"><span data-i18n="next">下一頁</span> →</button>
+    <button id="pBlack" data-i18n="black">黑屏 (B)</button>
+    <button id="pBlank" data-i18n="blank">白屏 (W)</button>
+    <button id="pBig" aria-pressed="false" data-i18n="bigSubShort">大字</button>
+    <button id="pExit" data-i18n="exit">離開 (Esc)</button>
+  </div>
+</div>
+<div id="printArea"></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const TYPES=["song","scripture","prayer","sermon","offering","notice","blessing","other"];
+const I18N={
+"zh-Hant":{appName:"崇拜同行 Worship Companion",tagline:"教會崇拜程序編排＋歌詞經文大字投影，志工零培訓，開瀏覽器即用。",noAds:"教會使用 · 永不賣廣告 · 完全免費",advMode:"進階模式",contrast:"高對比",reduceMotion:"減少動畫",howTitle:"三步開始",s1t:"揀範本",s1d:"主日崇拜、團契、主日學…",s2t:"填歌詞經文",s2d:"貼上你教會已獲授權嘅內容",s3t:"一鍵投影",s3d:"全屏大字，鍵盤／簡報筆翻頁",startProj:"▶ 開始投影",secondWin:"開投影視窗（雙屏）",bigSub:"字幕大字模式（長者／SEN）",bigSubShort:"大字",dualNote:"雙屏誠實說明：瀏覽器唔可以直接控制第二個螢幕。請開「投影視窗」再拖去投影機嗰邊全屏，呢邊翻頁會即時同步（BroadcastChannel）。",tplTitle:"崇拜範本",tplHint:"撳一個範本即刻生成程序，之後逐項改內容。現有程序會被取代（可先匯出備份）。",svcTitle:"崇拜名稱",svcDate:"日期",svcChurch:"教會／團契名稱（可選）",listTitle:"崇拜程序",editTitle:"編輯項目",editHint:"喺上面撳「編輯」揀項目。內容用空行分頁：一段歌詞／一節經文一頁，投影唔會切斷句子。",fType:"類型",fLeader:"負責人（可選）",fTitle:"標題",fBody:"內容（歌詞／經文／禱文／講道大綱）",copyright:"版權提醒：本工具唔提供任何受版權保護嘅歌詞庫，亦唔內嵌未授權譯本全文。請只貼上你教會已獲授權（例如 CCLI／詩歌版權持有人授權）或公有領域嘅內容；經文請註明譯本同出處，公版譯本（如和合本1919）亦請核實你所在地嘅版權狀態。",fMins:"預計分鐘",fNote:"備註（只顯示喺程序表，唔投影）",save:"儲存項目",saved:"已儲存 ✓",advTitle:"進階：批量匯入歌詞",batchHint:"貼上多首詩歌：每首用一行「# 歌名」開頭，歌詞段落用空行分頁。或匯入 .txt 檔（UTF-8）。內容必須係你教會已獲授權嘅歌詞。",batchAdd:"加入程序",batchFile:"或揀 .txt 檔",themeTitle:"投影主題",keysTitle:"快捷鍵（投影時）",kNext:"下一頁",kPrev:"上一頁",kBlack:"黑屏",kBlank:"白屏",kEnds:"首／尾頁",kEsc:"離開投影",timerTitle:"崇拜計時",timerHint:"幫司會掌握時間：開始計時後顯示已用時間同同預計總時長嘅差距，超時會變紅。",timerStart:"開始計時",timerPause:"暫停",timerReset:"重設",exportTitle:"匯出、備份與歷史範本",print:"列印程序表",exportJson:"匯出 JSON 備份",importJson:"匯入 JSON",histName:"儲存為歷史範本（例如：2026 聖誕崇拜）",histSave:"儲存範本",privacyTitle:"私隱",privacyBody:"所有程序、歌詞、經文只存喺呢部裝置嘅瀏覽器，唔上傳、唔收集個人資料、無廣告、無追蹤。離線可用：將呢個檔案存落電腦，斷網照開。",clearAll:"一鍵清除所有本機資料",footer:"崇拜同行 Worship Companion v1.0.0 · 教會使用永不賣廣告 · 歌詞經文版權由使用教會自行確保授權",prev:"上一頁",next:"下一頁",black:"黑屏 (B)",blank:"白屏 (W)",exit:"離開 (Esc)",edit:"編輯",del:"刪除",dup:"複製",up:"上移",down:"下移",addItem:"＋ 加入",mins:"分鐘",items:"項",pages:"頁",total:"預計總時長",elapsed:"已用",remain:"尚餘",over:"已超時",types:{song:"詩歌",scripture:"經文",prayer:"禱告",sermon:"講道",offering:"奉獻",notice:"報告",blessing:"祝福",other:"其他"},themes:{dark:"深色",light:"淺色",warm:"暖色",contrast:"黃黑高對比"},tpls:{sunday:"主日崇拜",fellowship:"團契聚會",sundayschool:"主日學",prayer:"祈禱會",wedding:"婚禮",funeral:"喪禮／安息禮"},load:"載入",histEmpty:"未有歷史範本。",confirmTpl:"用範本取代現有程序？",confirmClear:"清除所有本機資料（程序、範本、設定）？此動作不可復原。",cleared:"已清除 ✓",imported:"匯入成功 ✓",importFail:"匯入失敗：檔案格式不正確。",batchDone:n=>`已加入 ${n} 首詩歌 ✓`,batchEmpty:"未找到「# 歌名」開頭嘅詩歌。",histSaved:"範本已儲存 ✓",emptyProj:"未有內容可投影，請先加入項目。",newItem:"新項目"},
+"zh-Hans":{appName:"崇拜同行 Worship Companion",tagline:"教会崇拜程序编排＋歌词经文大字投影，志工零培训，开浏览器即用。",noAds:"教会使用 · 永不卖广告 · 完全免费",advMode:"进阶模式",contrast:"高对比",reduceMotion:"减少动画",howTitle:"三步开始",s1t:"选范本",s1d:"主日崇拜、团契、主日学…",s2t:"填歌词经文",s2d:"贴上你教会已获授权的内容",s3t:"一键投影",s3d:"全屏大字，键盘／简报笔翻页",startProj:"▶ 开始投影",secondWin:"开投影视窗（双屏）",bigSub:"字幕大字模式（长者／SEN）",bigSubShort:"大字",dualNote:"双屏诚实说明：浏览器不能直接控制第二个屏幕。请开「投影视窗」再拖去投影机那边全屏，这边翻页会即时同步（BroadcastChannel）。",tplTitle:"崇拜范本",tplHint:"点一个范本即刻生成程序，之后逐项改内容。现有程序会被取代（可先汇出备份）。",svcTitle:"崇拜名称",svcDate:"日期",svcChurch:"教会／团契名称（可选）",listTitle:"崇拜程序",editTitle:"编辑项目",editHint:"在上面点「编辑」选项目。内容用空行分页：一段歌词／一节经文一页，投影不会切断句子。",fType:"类型",fLeader:"负责人（可选）",fTitle:"标题",fBody:"内容（歌词／经文／祷文／讲道大纲）",copyright:"版权提醒：本工具不提供任何受版权保护的歌词库，也不内嵌未授权译本全文。请只贴上你教会已获授权（例如 CCLI／诗歌版权持有人授权）或公有领域的内容；经文请注明译本和出处，公版译本（如和合本1919）也请核实你所在地的版权状态。",fMins:"预计分钟",fNote:"备注（只显示在程序表，不投影）",save:"储存项目",saved:"已储存 ✓",advTitle:"进阶：批量汇入歌词",batchHint:"贴上多首诗歌：每首用一行「# 歌名」开头，歌词段落用空行分页。或汇入 .txt 档（UTF-8）。内容必须是你教会已获授权的歌词。",batchAdd:"加入程序",batchFile:"或选 .txt 档",themeTitle:"投影主题",keysTitle:"快捷键（投影时）",kNext:"下一页",kPrev:"上一页",kBlack:"黑屏",kBlank:"白屏",kEnds:"首／尾页",kEsc:"离开投影",timerTitle:"崇拜计时",timerHint:"帮司会掌握时间：开始计时后显示已用时间和与预计总时长的差距，超时会变红。",timerStart:"开始计时",timerPause:"暂停",timerReset:"重设",exportTitle:"汇出、备份与历史范本",print:"列印程序表",exportJson:"汇出 JSON 备份",importJson:"汇入 JSON",histName:"储存为历史范本（例如：2026 圣诞崇拜）",histSave:"储存范本",privacyTitle:"私隐",privacyBody:"所有程序、歌词、经文只存在这部装置的浏览器，不上传、不收集个人资料、无广告、无追踪。离线可用：将这个档案存到电脑，断网照开。",clearAll:"一键清除所有本机资料",footer:"崇拜同行 Worship Companion v1.0.0 · 教会使用永不卖广告 · 歌词经文版权由使用教会自行确保授权",prev:"上一页",next:"下一页",black:"黑屏 (B)",blank:"白屏 (W)",exit:"离开 (Esc)",edit:"编辑",del:"删除",dup:"复制",up:"上移",down:"下移",addItem:"＋ 加入",mins:"分钟",items:"项",pages:"页",total:"预计总时长",elapsed:"已用",remain:"尚余",over:"已超时",types:{song:"诗歌",scripture:"经文",prayer:"祷告",sermon:"讲道",offering:"奉献",notice:"报告",blessing:"祝福",other:"其他"},themes:{dark:"深色",light:"浅色",warm:"暖色",contrast:"黄黑高对比"},tpls:{sunday:"主日崇拜",fellowship:"团契聚会",sundayschool:"主日学",prayer:"祷告会",wedding:"婚礼",funeral:"丧礼／安息礼"},load:"载入",histEmpty:"未有历史范本。",confirmTpl:"用范本取代现有程序？",confirmClear:"清除所有本机资料（程序、范本、设定）？此动作不可复原。",cleared:"已清除 ✓",imported:"汇入成功 ✓",importFail:"汇入失败：档案格式不正确。",batchDone:n=>`已加入 ${n} 首诗歌 ✓`,batchEmpty:"未找到「# 歌名」开头的诗歌。",histSaved:"范本已储存 ✓",emptyProj:"未有内容可投影，请先加入项目。",newItem:"新项目"},
+en:{appName:"Worship Companion 崇拜同行",tagline:"Service order planning + large-type lyrics & scripture projection. Zero training for volunteers — just open a browser.",noAds:"For church use · Never any ads · Completely free",advMode:"Advanced mode",contrast:"High contrast",reduceMotion:"Reduce motion",howTitle:"Start in 3 steps",s1t:"Pick a template",s1d:"Sunday service, fellowship, Sunday school…",s2t:"Add lyrics & scripture",s2d:"Paste content your church is licensed to use",s3t:"Project in one tap",s3d:"Full-screen large type, keyboard / clicker paging",startProj:"▶ Start projection",secondWin:"Open projector window (dual screen)",bigSub:"Large subtitle mode (elderly / SEN)",bigSubShort:"Large",dualNote:"Honest dual-screen note: browsers cannot directly control a second display. Open the projector window, drag it to the projector screen and go full-screen; paging here syncs instantly (BroadcastChannel).",tplTitle:"Service templates",tplHint:"Tap a template to generate an order, then edit each item. This replaces the current order (export a backup first if needed).",svcTitle:"Service name",svcDate:"Date",svcChurch:"Church / fellowship name (optional)",listTitle:"Service order",editTitle:"Edit item",editHint:"Tap “Edit” above to choose an item. Separate pages with a blank line: one verse / one scripture verse per page — sentences are never cut.",fType:"Type",fLeader:"Leader (optional)",fTitle:"Title",fBody:"Content (lyrics / scripture / prayer / sermon outline)",copyright:"Copyright reminder: this tool provides no copyrighted lyrics library and embeds no unlicensed Bible translation text. Paste only content your church is licensed to use (e.g. CCLI / publisher permission) or public-domain material; note the translation and reference for scripture, and verify the copyright status of public-domain translations (e.g. Chinese Union Version 1919) where you are.",fMins:"Estimated minutes",fNote:"Note (order sheet only, not projected)",save:"Save item",saved:"Saved ✓",advTitle:"Advanced: batch-import lyrics",batchHint:"Paste several songs: start each with a “# Song title” line, separate lyric pages with blank lines. Or import a .txt file (UTF-8). Content must be lyrics your church is licensed to use.",batchAdd:"Add to order",batchFile:"or choose .txt file",themeTitle:"Projection theme",keysTitle:"Keyboard shortcuts (while projecting)",kNext:"next",kPrev:"previous",kBlack:"black screen",kBlank:"white screen",kEnds:"first / last",kEsc:"exit projection",timerTitle:"Service timer",timerHint:"Helps the service leader keep time: shows elapsed time against the planned total; turns red when over.",timerStart:"Start timer",timerPause:"Pause",timerReset:"Reset",exportTitle:"Export, backup & saved templates",print:"Print order sheet",exportJson:"Export JSON backup",importJson:"Import JSON",histName:"Save as template (e.g. Christmas 2026)",histSave:"Save template",privacyTitle:"Privacy",privacyBody:"All orders, lyrics and scripture stay in this device's browser. No uploads, no personal data, no ads, no tracking. Works offline: save this file to the church computer and open it without internet.",clearAll:"Clear all local data",footer:"Worship Companion v1.0.0 · Never any ads for church use · Churches are responsible for lyrics/scripture licensing",prev:"Previous",next:"Next",black:"Black (B)",blank:"White (W)",exit:"Exit (Esc)",edit:"Edit",del:"Delete",dup:"Duplicate",up:"Up",down:"Down",addItem:"＋ Add",mins:"min",items:"items",pages:"pages",total:"Planned total",elapsed:"Elapsed",remain:"Remaining",over:"Over time by",types:{song:"Song",scripture:"Scripture",prayer:"Prayer",sermon:"Sermon",offering:"Offering",notice:"Notices",blessing:"Blessing",other:"Other"},themes:{dark:"Dark",light:"Light",warm:"Warm",contrast:"Yellow-on-black"},tpls:{sunday:"Sunday service",fellowship:"Fellowship",sundayschool:"Sunday school",prayer:"Prayer meeting",wedding:"Wedding",funeral:"Funeral / memorial"},load:"Load",histEmpty:"No saved templates yet.",confirmTpl:"Replace the current order with this template?",confirmClear:"Clear all local data (order, templates, settings)? This cannot be undone.",cleared:"Cleared ✓",imported:"Imported ✓",importFail:"Import failed: invalid file format.",batchDone:n=>`Added ${n} song(s) ✓`,batchEmpty:"No songs starting with “# Title” found.",histSaved:"Template saved ✓",emptyProj:"Nothing to project yet — add an item first.",newItem:"New item"}};
+let lang=localStorage.getItem("cwa-lang")||"zh-Hant";
+const t=()=>I18N[lang]||I18N["zh-Hant"];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const item=(type,title,body,mins)=>({id:uid(),type,title,body:body||"",leader:"",mins:mins||5,note:""});
+function template(key){
+ const L=lang==="en",S=lang==="zh-Hans";
+ const tr=(h,s,e)=>L?e:(S?s:h);
+ const T={
+ sunday:[item("song",tr("敬拜詩歌（一）","敬拜诗歌（一）","Worship song 1"),"",5),item("song",tr("敬拜詩歌（二）","敬拜诗歌（二）","Worship song 2"),"",5),item("prayer",tr("開會禱告","开会祷告","Opening prayer"),"",3),item("scripture",tr("讀經","读经","Scripture reading"),tr("（貼上經文，註明譯本與出處）","（贴上经文，注明译本与出处）","(Paste scripture; note translation & reference)"),4),item("sermon",tr("講道","讲道","Sermon"),tr("講題：\n\n大綱一：\n\n大綱二：","讲题：\n\n大纲一：\n\n大纲二：","Title:\n\nPoint 1:\n\nPoint 2:"),35),item("song",tr("回應詩歌","回应诗歌","Response song"),"",5),item("offering",tr("奉獻","奉献","Offering"),"",4),item("notice",tr("報告事項","报告事项","Notices"),"",3),item("blessing",tr("祝福／散會","祝福／散会","Blessing / dismissal"),"",2)],
+ fellowship:[item("song",tr("詩歌分享","诗歌分享","Song sharing"),"",8),item("prayer",tr("禱告","祷告","Prayer"),"",4),item("scripture",tr("查經經文","查经经文","Bible study passage"),"",6),item("other",tr("分享討論","分享讨论","Discussion"),"",20),item("prayer",tr("代禱","代祷","Intercession"),"",8)],
+ sundayschool:[item("song",tr("兒歌敬拜","儿歌敬拜","Kids' worship song"),"",5),item("scripture",tr("聖經故事經文","圣经故事经文","Bible story passage"),"",6),item("other",tr("故事時間","故事时间","Story time"),"",10),item("prayer",tr("小朋友禱告","小朋友祷告","Children's prayer"),"",3)],
+ prayer:[item("song",tr("安靜詩歌","安静诗歌","Quiet song"),"",5),item("scripture",tr("默想經文","默想经文","Meditation passage"),"",4),item("prayer",tr("敬拜禱告","敬拜祷告","Adoration"),"",8),item("prayer",tr("認罪禱告","认罪祷告","Confession"),"",6),item("prayer",tr("代求禱告","代求祷告","Intercession"),"",12),item("blessing",tr("祝福","祝福","Blessing"),"",2)],
+ wedding:[item("song",tr("進場詩歌","进场诗歌","Processional song"),"",4),item("scripture",tr("讀經","读经","Scripture reading"),"",4),item("sermon",tr("訓勉","训勉","Exhortation"),"",12),item("other",tr("誓言與交換戒指","誓言与交换戒指","Vows & rings"),"",8),item("song",tr("回應詩歌","回应诗歌","Response song"),"",4),item("blessing",tr("祝福","祝福","Blessing"),"",2)],
+ funeral:[item("song",tr("安慰詩歌","安慰诗歌","Song of comfort"),"",5),item("scripture",tr("讀經","读经","Scripture reading"),"",5),item("other",tr("生平回顧","生平回顾","Life tribute"),"",10),item("sermon",tr("安慰信息","安慰信息","Message of comfort"),"",15),item("prayer",tr("禱告","祷告","Prayer"),"",4),item("blessing",tr("祝福","祝福","Blessing"),"",2)]};
+ return T[key]||T.sunday;
+}
+let state={title:"",date:"",church:"",items:[],theme:"dark",bigSub:false};
+try{const s=JSON.parse(localStorage.getItem("cwa-state")||"null");if(s&&Array.isArray(s.items))state=Object.assign(state,s);}catch(e){}
+if(!state.items.length)state.items=template("sunday");
+let selId=state.items[0]&&state.items[0].id;
+let slides=[],slideIdx=0,projOpen=false;
+const bc=("BroadcastChannel" in window)?new BroadcastChannel("cwa-sync"):null;
+const isProjector=new URLSearchParams(location.search).get("projector")==="1";
+function save(){try{localStorage.setItem("cwa-state",JSON.stringify(state));}catch(e){}}
+function pagesOf(it){const b=(it.body||"").trim();if(!b)return[{title:it.title,body:"",type:it.type}];return b.split(/\n\s*\n/).map(p=>({title:it.title,body:p.trim(),type:it.type}));}
+function buildSlides(){slides=state.items.flatMap(pagesOf);return slides;}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll("[data-i18n]").forEach(el=>{const v=t()[el.dataset.i18n];if(typeof v==="string")el.textContent=v;});
+ $("langSel").value=lang;
+ $("fType").innerHTML=TYPES.map(x=>`<option value="${x}">${t().types[x]}</option>`).join("");
+ $("tpls").innerHTML=Object.keys(t().tpls).map(k=>`<button data-tpl="${k}">${t().tpls[k]}</button>`).join("");
+ $("addRow").innerHTML=TYPES.map(x=>`<button data-add="${x}">${t().addItem} ${t().types[x]}</button>`).join("");
+ $("themes").innerHTML=Object.keys(t().themes).map(k=>`<button data-theme="${k}" aria-pressed="${state.theme===k}">${t().themes[k]}</button>`).join("");
+ render();renderHist();syncEditor();updateTimerInfo();
+}
+function render(){
+ $("svcTitle").value=state.title;$("svcDate").value=state.date;$("svcChurch").value=state.church;
+ const total=state.items.reduce((a,i)=>a+(+i.mins||0),0);
+ buildSlides();
+ $("totalInfo").textContent=`${state.items.length} ${t().items} · ${slides.length} ${t().pages} · ${t().total} ${total} ${t().mins}`;
+ $("items").innerHTML=state.items.map((it,idx)=>`<div class="item ${it.id===selId?"sel":""}" role="listitem">
+   <span class="badge">${t().types[it.type]||it.type}</span>
+   <div class="grow"><h3>${idx+1}. ${esc(it.title)} <small style="color:var(--muted)">· ${it.mins} ${t().mins}${it.leader?" · "+esc(it.leader):""}</small></h3><p>${esc(it.body)}</p></div>
+   <div class="ops">
+     <button data-op="edit" data-id="${it.id}">${t().edit}</button>
+     <button data-op="up" data-id="${it.id}" aria-label="${t().up}">↑</button>
+     <button data-op="down" data-id="${it.id}" aria-label="${t().down}">↓</button>
+     <button data-op="dup" data-id="${it.id}">${t().dup}</button>
+     <button data-op="del" data-id="${it.id}" class="danger">${t().del}</button>
+   </div></div>`).join("");
+ save();
+}
+function syncEditor(){
+ const it=state.items.find(i=>i.id===selId);if(!it)return;
+ $("fType").value=it.type;$("fTitle").value=it.title;$("fBody").value=it.body;
+ $("fLeader").value=it.leader;$("fMins").value=it.mins;$("fNote").value=it.note;
+}
+function renderHist(){
+ let h=[];try{h=JSON.parse(localStorage.getItem("cwa-history")||"[]");}catch(e){}
+ $("histList").innerHTML=h.length?h.map((x,i)=>`<div class="item"><div class="grow"><h3>${esc(x.name)}</h3><p>${esc(x.savedAt||"")} · ${(x.data.items||[]).length} ${t().items}</p></div><div class="ops"><button data-hist="load" data-i="${i}">${t().load}</button><button data-hist="del" data-i="${i}" class="danger">${t().del}</button></div></div>`).join(""):`<p class="hint">${t().histEmpty}</p>`;
+}
+/* projection */
+function showSlide(i,broadcast=true){
+ buildSlides();if(!slides.length)return;
+ slideIdx=Math.max(0,Math.min(i,slides.length-1));
+ const s=slides[slideIdx];
+ $("projType").textContent=t().types[s.type]||s.type;
+ $("projTitle").textContent=s.title;$("projBody").textContent=s.body;
+ $("projPos").textContent=`${slideIdx+1} / ${slides.length}`;
+ $("proj").className="on"+(state.theme!=="dark"?" theme-"+state.theme:"")+(state.bigSub?" bigsub":"");
+ if(broadcast&&bc)bc.postMessage({kind:"slide",idx:slideIdx,state});
+}
+function openProj(full=true){
+ buildSlides();if(!slides.length){alert(t().emptyProj);return;}
+ projOpen=true;showSlide(slideIdx);
+ if(full&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+ $("projMain").focus();
+}
+function closeProj(){projOpen=false;$("proj").className="";if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}
+function setBlank(cls){const p=$("proj");const had=p.classList.contains(cls);p.classList.remove("black","blank");if(!had)p.classList.add(cls);if(bc)bc.postMessage({kind:"blank",cls:had?null:cls});}
+if(bc)bc.onmessage=e=>{
+ const m=e.data||{};
+ if(m.kind==="slide"){if(m.state)state=m.state;if(!projOpen)openProj(false);showSlide(m.idx,false);}
+ if(m.kind==="blank"){const p=$("proj");p.classList.remove("black","blank");if(m.cls)p.classList.add(m.cls);}
+ if(m.kind==="hello"&&projOpen)showSlide(slideIdx);
+};
+/* timer */
+let timerSec=0,timerOn=false,timerInt=null;
+const fmt=s=>`${String(Math.floor(Math.abs(s)/60)).padStart(2,"0")}:${String(Math.abs(s)%60).padStart(2,"0")}`;
+function updateTimerInfo(){
+ const total=state.items.reduce((a,i)=>a+(+i.mins||0),0)*60;
+ $("timerDisp").textContent=fmt(timerSec);
+ $("timerDisp").classList.toggle("over",timerSec>total&&total>0);
+ $("timerInfo").textContent=`${t().elapsed} ${fmt(timerSec)} · ${t().total} ${fmt(total)} · ${timerSec>total?t().over+" "+fmt(timerSec-total):t().remain+" "+fmt(total-timerSec)}`;
+ $("timerBtn").textContent=timerOn?t().timerPause:t().timerStart;
+}
+/* events */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.tpl){if(state.items.some(i=>i.body.trim())&&!confirm(t().confirmTpl))return;state.items=template(b.dataset.tpl);selId=state.items[0].id;slideIdx=0;render();syncEditor();}
+ if(b.dataset.add){const it=item(b.dataset.add,t().types[b.dataset.add],"",5);state.items.push(it);selId=it.id;render();syncEditor();$("fTitle").focus();}
+ if(b.dataset.theme){state.theme=b.dataset.theme;applyLang();if(projOpen)showSlide(slideIdx);}
+ if(b.dataset.fs){document.documentElement.style.setProperty("--fs",b.dataset.fs+"px");document.querySelectorAll("[data-fs]").forEach(x=>x.setAttribute("aria-pressed",x===b));localStorage.setItem("cwa-fs",b.dataset.fs);}
+ if(b.dataset.op){
+   const idx=state.items.findIndex(i=>i.id===b.dataset.id);if(idx<0)return;
+   if(b.dataset.op==="edit"){selId=b.dataset.id;render();syncEditor();$("hEdit").scrollIntoView({behavior:"smooth"});}
+   if(b.dataset.op==="del"){state.items.splice(idx,1);selId=state.items[0]&&state.items[0].id;render();syncEditor();}
+   if(b.dataset.op==="dup"){const c=JSON.parse(JSON.stringify(state.items[idx]));c.id=uid();state.items.splice(idx+1,0,c);render();}
+   if(b.dataset.op==="up"&&idx>0){[state.items[idx-1],state.items[idx]]=[state.items[idx],state.items[idx-1]];render();}
+   if(b.dataset.op==="down"&&idx<state.items.length-1){[state.items[idx+1],state.items[idx]]=[state.items[idx],state.items[idx+1]];render();}
+ }
+ if(b.dataset.hist){
+   let h=[];try{h=JSON.parse(localStorage.getItem("cwa-history")||"[]");}catch(err){}
+   const x=h[+b.dataset.i];if(!x)return;
+   if(b.dataset.hist==="load"){state=Object.assign(state,JSON.parse(JSON.stringify(x.data)));selId=state.items[0]&&state.items[0].id;slideIdx=0;applyLang();}
+   if(b.dataset.hist==="del"){h.splice(+b.dataset.i,1);localStorage.setItem("cwa-history",JSON.stringify(h));renderHist();}
+ }
+});
+$("langSel").onchange=e=>{lang=e.target.value;localStorage.setItem("cwa-lang",lang);applyLang();};
+$("modeBtn").onclick=()=>{const on=document.body.classList.toggle("advanced");$("modeBtn").setAttribute("aria-pressed",on);};
+$("hcBtn").onclick=()=>{const on=document.body.classList.toggle("hc");$("hcBtn").setAttribute("aria-pressed",on);};
+$("rmBtn").onclick=()=>{const on=document.body.classList.toggle("rm");$("rmBtn").setAttribute("aria-pressed",on);};
+["svcTitle","svcDate","svcChurch"].forEach(id=>$(id).oninput=()=>{state.title=$("svcTitle").value;state.date=$("svcDate").value;state.church=$("svcChurch").value;save();});
+$("saveItem").onclick=()=>{
+ let it=state.items.find(i=>i.id===selId);
+ if(!it){it=item("other",t().newItem,"",5);state.items.push(it);selId=it.id;}
+ Object.assign(it,{type:$("fType").value,title:$("fTitle").value,body:$("fBody").value,leader:$("fLeader").value,mins:+$("fMins").value||0,note:$("fNote").value});
+ render();$("saveMsg").textContent=t().saved;setTimeout(()=>$("saveMsg").textContent="",2500);
+};
+$("startProj").onclick=()=>openProj(true);
+$("openSecond").onclick=()=>{window.open(location.pathname+"?projector=1","cwa-projector","width=1280,height=800");setTimeout(()=>{if(bc)bc.postMessage({kind:"slide",idx:slideIdx,state});},600);};
+function toggleBig(){state.bigSub=!state.bigSub;$("bigSubBtn").setAttribute("aria-pressed",state.bigSub);$("pBig").setAttribute("aria-pressed",state.bigSub);save();if(projOpen)showSlide(slideIdx);}
+$("bigSubBtn").onclick=toggleBig;$("pBig").onclick=toggleBig;
+$("pNext").onclick=()=>showSlide(slideIdx+1);
+$("pPrev").onclick=()=>showSlide(slideIdx-1);
+$("pBlack").onclick=()=>setBlank("black");
+$("pBlank").onclick=()=>setBlank("blank");
+$("pExit").onclick=closeProj;
+$("projMain").onclick=e=>{const r=$("projMain").getBoundingClientRect();showSlide(slideIdx+((e.clientX-r.left)<r.width/3?-1:1));};
+document.addEventListener("keydown",e=>{
+ if(!projOpen)return;
+ if(["ArrowRight"," ","PageDown"].includes(e.key)){e.preventDefault();showSlide(slideIdx+1);}
+ else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();showSlide(slideIdx-1);}
+ else if(e.key==="Home")showSlide(0);
+ else if(e.key==="End")showSlide(slides.length-1);
+ else if(e.key.toLowerCase()==="b")setBlank("black");
+ else if(e.key.toLowerCase()==="w")setBlank("blank");
+ else if(e.key==="Escape")closeProj();
+});
+function batchImport(text){
+ const parts=text.split(/^#\s+/m).map(s=>s.trim()).filter(Boolean);
+ let n=0;
+ for(const p of parts){const nl=p.indexOf("\n");if(nl<0)continue;const title=p.slice(0,nl).trim(),body=p.slice(nl+1).trim();if(title&&body){state.items.push(item("song",title,body,5));n++;}}
+ if(n){render();$("batchMsg").textContent=t().batchDone(n);}else $("batchMsg").textContent=t().batchEmpty;
+ return n;
+}
+$("batchAdd").onclick=()=>batchImport($("batchText").value);
+$("batchFile").onchange=e=>{const f=e.target.files[0];if(f)f.text().then(batchImport);};
+$("timerBtn").onclick=()=>{
+ timerOn=!timerOn;
+ if(timerOn)timerInt=setInterval(()=>{timerSec++;updateTimerInfo();},1000);
+ else clearInterval(timerInt);
+ updateTimerInfo();
+};
+$("timerReset").onclick=()=>{timerSec=0;timerOn=false;clearInterval(timerInt);updateTimerInfo();};
+$("printBtn").onclick=()=>{
+ $("printArea").innerHTML=`<h1>${esc(state.title||t().tpls.sunday)}</h1><p>${esc(state.church)} ${esc(state.date)}</p><table><tr><th>#</th><th>${t().fType}</th><th>${t().fTitle}</th><th>${t().fLeader}</th><th>${t().mins}</th><th>${t().fNote}</th></tr>${state.items.map((it,i)=>`<tr><td>${i+1}</td><td>${t().types[it.type]}</td><td>${esc(it.title)}</td><td>${esc(it.leader)}</td><td>${it.mins}</td><td>${esc(it.note)}</td></tr>`).join("")}</table>`;
+ window.print();
+};
+$("exportBtn").onclick=()=>{
+ const blob=new Blob([JSON.stringify({app:"church-worship-assistant",version:"1.0.0",exportedAt:new Date().toISOString(),data:state},null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="worship-order-backup.json";a.click();URL.revokeObjectURL(a.href);
+};
+$("importFile").onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ f.text().then(txt=>{try{const j=JSON.parse(txt);const d=j.data||j;if(!Array.isArray(d.items))throw 0;state=Object.assign(state,d);selId=state.items[0]&&state.items[0].id;slideIdx=0;applyLang();$("exportMsg").textContent=t().imported;}catch(err){$("exportMsg").textContent=t().importFail;}});
+};
+$("histSave").onclick=()=>{
+ const name=$("histName").value.trim()||state.title||new Date().toLocaleDateString();
+ let h=[];try{h=JSON.parse(localStorage.getItem("cwa-history")||"[]");}catch(e){}
+ h.unshift({name,savedAt:new Date().toLocaleString(),data:JSON.parse(JSON.stringify(state))});
+ localStorage.setItem("cwa-history",JSON.stringify(h.slice(0,30)));renderHist();
+ $("exportMsg").textContent=t().histSaved;
+};
+$("clearBtn").onclick=()=>{
+ if(!confirm(t().confirmClear))return;
+ ["cwa-state","cwa-history","cwa-lang","cwa-fs"].forEach(k=>localStorage.removeItem(k));
+ state={title:"",date:"",church:"",items:template("sunday"),theme:"dark",bigSub:false};
+ selId=state.items[0].id;slideIdx=0;applyLang();$("clearMsg").textContent=t().cleared;
+};
+/* init */
+const fs=localStorage.getItem("cwa-fs");if(fs)document.documentElement.style.setProperty("--fs",fs+"px");
+$("bigSubBtn").setAttribute("aria-pressed",!!state.bigSub);
+applyLang();
+if(isProjector){openProj(false);if(bc)bc.postMessage({kind:"hello"});}
+window.__CWA__={get state(){return state},set state(v){state=v;render();},buildSlides,showSlide,openProj,closeProj,batchImport,template,get slideIdx(){return slideIdx},get slides(){return slides}};
+</script>
+</body>
+</html>
