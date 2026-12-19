@@ -31,3 +31,7 @@
 雙屏要手動拖視窗；直播下三分一唔做（可用 OBS 擷取投影視窗）；無 SongSelect／CCLI 整合；長句建議自行分頁。
 
 倉庫名：`church-worship-assistant`（私人試點，公開發布另經批准）。
+
+## 授權
+
+MIT License 開源，冇廣告版、免費、任何人都可以用。見 [LICENSE](LICENSE)。

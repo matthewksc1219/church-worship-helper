@@ -20,3 +20,7 @@ Order planning (songs/scripture/prayer/sermon/offering/notices/blessing); full-s
 This tool provides **no** copyrighted lyrics library and embeds **no** unlicensed Bible translation text. Use only content your church is licensed for (CCLI / publisher) or public-domain material; note translation and reference, and verify public-domain status (e.g. Chinese Union Version 1919) where you are.
 
 Repository: `church-worship-assistant` (private pilot; public release requires separate approval).
+
+## License
+
+MIT License — open source, free for anyone to use. See [LICENSE](LICENSE).
